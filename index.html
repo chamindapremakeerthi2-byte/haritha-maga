@@ -448,6 +448,38 @@ const snap=await getDoc(doc(db,"farmerProfiles",uid));
 if(!snap.exists()){box.innerHTML="Profile එකක් නැහැ.";return}
 const p=snap.data(),photo=p.photo?`<img class="profilePhoto" src="${p.photo}">`:"";
 const ps=await getDocs(productsRef),ads=ps.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.ownerUid===uid&&!x.sold&&Number(x.qty)>0);
+const rs=await getDocs(
+query(collection(db,"reviews"),where("farmerUid","==",uid))
+);
+
+const reviews=rs.docs.map(d=>d.data());
+
+const average=reviews.length
+?reviews.reduce((sum,r)=>sum+Number(r.rating||0),0)/reviews.length
+:0;
+
+const stars="⭐".repeat(Math.round(average));
+
+const ratingHTML=reviews.length
+?`
+<div class="card">
+<h2>⭐ ගොවියාගේ Rating</h2>
+<h1 style="text-align:center;color:#218044">
+${average.toFixed(1)} / 5
+</h1>
+<p style="text-align:center">${stars}</p>
+<p style="text-align:center">👥 ${reviews.length} Reviews</p>
+<h3>💬 ගැනුම්කරුවන්ගේ අදහස්</h3>
+${reviews.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=>`
+<div class="item">
+<p>${"⭐".repeat(Number(r.rating)||0)}</p>
+<p>${(r.comment||"අදහසක් නැහැ.").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}</p>
+<p class="small">${r.createdAt?new Date(r.createdAt).toLocaleDateString("si-LK"):""}</p>
+</div>
+`).join("")}
+</div>
+`
+:`<div class="card"><h3>⭐ තවම Reviews නැහැ.</h3></div>`;
 box.innerHTML=`${photo}<div class="profileName">${p.name||"ගොවියා"}</div><p class="profileInfo">📍 ${p.location||""}</p><p>📞 ${p.phone||""}</p><p>🥬 ${p.crops||""}</p><p>📝 ${p.bio||""}</p><a href="tel:${p.phone||""}"><button class="btn">📞 ගොවියා අමතන්න</button></a><h3>දැන්වීම් (${ads.length})</h3>${ads.map(a=>`<div class="item">${a.photo?`<img src="${a.photo}">`:""}<h3>${a.veg||""}</h3><p class="price">රු. ${a.price||0}/kg</p><p>📦 ${a.qty} kg</p><p>📍 ${a.loc||""}</p><button class="btn" onclick="placeOrder('${a.id}')">🛒 Order</button></div>`).join("")}`;
 }catch(e){box.innerHTML="❌ "+e.message}
 };
