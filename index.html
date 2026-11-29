@@ -480,7 +480,7 @@ ${reviews.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=>`
 </div>
 `
 :`<div class="card"><h3>⭐ තවම Reviews නැහැ.</h3></div>`;
-box.innerHTML=`${photo}<div class="profileName">${p.name||"ගොවියා"}</div><p class="profileInfo">📍 ${p.location||""}</p><p>📞 ${p.phone||""}</p><p>🥬 ${p.crops||""}</p><p>📝 ${p.bio||""}</p><a href="tel:${p.phone||""}"><button class="btn">📞 ගොවියා අමතන්න</button></a><h3>දැන්වීම් (${ads.length})</h3>${ads.map(a=>`<div class="item">${a.photo?`<img src="${a.photo}">`:""}<h3>${a.veg||""}</h3><p class="price">රු. ${a.price||0}/kg</p><p>📦 ${a.qty} kg</p><p>📍 ${a.loc||""}</p><button class="btn" onclick="placeOrder('${a.id}')">🛒 Order</button></div>`).join("")}`;
+box.innerHTML=`${photo}<div class="profileName">${p.name||"ගොවියා"}</div><p class="profileInfo">📍 ${p.location||""}</p><p>📞 ${p.phone||""}</p><p>🥬 ${p.crops||""}</p><p>📝 ${p.bio||""}</p>${ratingHTML}<a href="tel:${p.phone||""}"><button class="btn">📞 ගොවියා අමතන්න</button></a><h3>දැන්වීම් (${ads.length})</h3>${ads.map(a=>`<div class="item">${a.photo?`<img src="${a.photo}">`:""}<h3>${a.veg||""}</h3><p class="price">රු. ${a.price||0}/kg</p><p>📦 ${a.qty} kg</p><p>📍 ${a.loc||""}</p><button class="btn" onclick="placeOrder('${a.id}')">🛒 Order</button></div>`).join("")}`;
 }catch(e){box.innerHTML="❌ "+e.message}
 };
 
