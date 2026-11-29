@@ -588,6 +588,8 @@ ${o.role==="farmer"&&o.status==="accepted"?`<button class="btn secondary" onclic
 ${o.role==="farmer"?`<p>📞 Buyer: ${o.buyerPhone||""}</p><a href="tel:${o.buyerPhone||""}"><button class="btn secondary">📞 Buyer අමතන්න</button></a>`:""}
 ${o.role==="buyer"&&o.status==="pending"?`<button class="btn danger" onclick="deleteOrder('${o.id}')">🗑️ Cancel Order</button>`:""}
 ${o.status==="completed"?`<button class="btn danger" onclick="deleteCompletedOrder('${o.id}')">🗑️ Completed Order ඉවත් කරන්න</button>`:""}
+
+${o.role==="buyer"&&o.status==="completed"?`<button class="btn" onclick="reviewOrder('${o.id}','${o.farmerUid}')">⭐ ගොවියාට Rating එකක් දෙන්න</button>`:""}
 </div>`).join("");
 };
 
@@ -616,6 +618,81 @@ renderOrdersList("all");
 
 }catch(e){
 box.innerHTML="❌ Orders ලබාගැනීමට නොහැකි වුණා: "+e.message;
+}
+};
+
+
+/* FARMER REVIEW SYSTEM */
+window.reviewOrder=async function(orderId,farmerUid){
+
+if(!auth.currentUser){
+alert("Review එකක් දීමට Login වෙන්න.");
+return;
+}
+
+try{
+
+const reviewRef=doc(db,"reviews",orderId);
+const existing=await getDoc(reviewRef);
+
+if(existing.exists()){
+alert("⭐ මෙම Order එකට දැනටමත් Review එකක් ලබාදී ඇත.");
+return;
+}
+
+const orderSnap=await getDoc(doc(db,"orders",orderId));
+
+if(!orderSnap.exists()){
+alert("Order එක සොයාගත නොහැක.");
+return;
+}
+
+const order=orderSnap.data();
+
+if(order.buyerUid!==auth.currentUser.uid){
+alert("මෙම Order එකට Review දීමට අවසර නැහැ.");
+return;
+}
+
+if(order.status!=="completed"){
+alert("Completed Order එකකට පමණක් Review දෙන්න පුළුවන්.");
+return;
+}
+
+if(order.farmerUid!==farmerUid){
+alert("Farmer තොරතුරු වැරදියි.");
+return;
+}
+
+const rating=Number(prompt("⭐ ගොවියාට Stars 1 සිට 5 දක්වා ලබාදෙන්න"));
+
+if(!Number.isInteger(rating)||rating<1||rating>5){
+alert("⭐ 1 සිට 5 දක්වා Rating එකක් තෝරන්න.");
+return;
+}
+
+const comment=prompt("💬 ගොවියා ගැන ඔබගේ අදහස ලියන්න.")||"";
+
+if(comment.length>500){
+alert("අදහස අකුරු 500කට වඩා වැඩියි.");
+return;
+}
+
+await setDoc(reviewRef,{
+orderId,
+buyerUid:auth.currentUser.uid,
+farmerUid,
+rating,
+comment,
+createdAt:Date.now()
+});
+
+alert("✅ ඔබගේ Review එක සාර්ථකව ලබාදුන්නා! ⭐");
+
+await loadOrders();
+
+}catch(e){
+alert("❌ Review ලබාදීමට නොහැකි වුණා: "+e.message);
 }
 };
 
