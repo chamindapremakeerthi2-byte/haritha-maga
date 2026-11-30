@@ -568,7 +568,11 @@ else if(sort==="high")list.sort((a,b)=>(b.price||0)-(a.price||0));
 else list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 if(!list.length){container.innerHTML='<div class="card">දැනට දැන්වීම් නැහැ 🌱</div>';return}
 container.innerHTML=list.map(p=>`<div class="item card">${p.photo?`<img src="${p.photo}">`:""}<span class="tag">🌱 නැවුම් අස්වැන්න</span><h2>${p.veg||""}</h2><div class="price">රු. ${p.price||0}/kg</div><div class="stockBox">📦 <strong>${p.qty} kg</strong></div><p>📍 ${p.loc||""}</p><p>👨‍🌾 ${p.farmer||""}</p>
-${p.ownerUid&&farmerRatings[p.ownerUid]?`<p>⭐ ${(farmerRatings[p.ownerUid].sum/farmerRatings[p.ownerUid].count).toFixed(1)} / 5 (${farmerRatings[p.ownerUid].count} Reviews)</p>`:`<p>⭐ තවම Reviews නැහැ</p>`}<p>📅 ${p.available||"දැන්"}</p>${p.ownerUid?`<button class="btn secondary" onclick="viewFarmerProfile('${p.ownerUid}')">👨‍🌾 Profile</button>`:""}${auth.currentUser&&p.ownerUid!==auth.currentUser.uid?`<button class="btn" onclick="placeOrder('${p.id}')">🛒 Order Request</button>`:""}<a href="tel:${p.phone||""}"><button class="btn secondary">📞 ගොවියාට කතා කරන්න</button></a>${auth.currentUser&&p.ownerUid===auth.currentUser.uid?`<button class="btn secondary" onclick="editProduct('${p.id}')">✏️ Edit</button><button class="btn secondary" onclick="deleteProduct('${p.id}')">🗑️ Delete</button>`:""}</div>`).join("");
+${p.ownerUid&&farmerRatings[p.ownerUid]?(()=>{
+const avg=farmerRatings[p.ownerUid].sum/farmerRatings[p.ownerUid].count;
+const stars=Math.round(avg);
+return `<p style="color:#e6a700;font-size:16px">${"⭐".repeat(stars)} <b>${avg.toFixed(1)}/5</b> <span style="color:#666;font-size:12px">(${farmerRatings[p.ownerUid].count} Reviews)</span></p>`;
+})():`<p style="color:#888">⭐ තවම Reviews නැහැ</p>`}<p>📅 ${p.available||"දැන්"}</p>${p.ownerUid?`<button class="btn secondary" onclick="viewFarmerProfile('${p.ownerUid}')">👨‍🌾 Profile</button>`:""}${auth.currentUser&&p.ownerUid!==auth.currentUser.uid?`<button class="btn" onclick="placeOrder('${p.id}')">🛒 Order Request</button>`:""}<a href="tel:${p.phone||""}"><button class="btn secondary">📞 ගොවියාට කතා කරන්න</button></a>${auth.currentUser&&p.ownerUid===auth.currentUser.uid?`<button class="btn secondary" onclick="editProduct('${p.id}')">✏️ Edit</button><button class="btn secondary" onclick="deleteProduct('${p.id}')">🗑️ Delete</button>`:""}</div>`).join("");
 }catch(e){container.innerHTML="❌ දැන්වීම් ලබාගැනීමට නොහැකි වුණා."}
 };
 
