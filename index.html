@@ -270,7 +270,6 @@ Login වී ඔබගේ Orders බලන්න.
   <div id="buyRequestsList">
   <div class="card">දැන්වීම් ලබාගනිමින්...</div>
 </div>
-</div>
 </section>
 
 <section id="account" class="hidden">
@@ -480,9 +479,19 @@ status.innerText="Profile තොරතුරු වෙනස් කර සුර
 }else status.innerText="🌱 ඔබගේ ගොවි Profile එක තවම සකස් කර නැහැ.";
 }catch(e){status.innerText="❌ "+e.message}
 };
-profilePhoto.addEventListener("change",function(){
-const file=this.files[0];if(file){profilePreview.src=URL.createObjectURL(file);profilePreview.classList.remove("hidden")}
-});
+const profilePhotoElement = document.getElementById("profilePhoto");
+if(profilePhotoElement){
+profilePhotoElement.addEventListener("change",function(){
+const file=this.files[0];
+if(file){
+const preview=document.getElementById("profilePreview");
+if(preview){
+preview.src=URL.createObjectURL(file);
+preview.classList.remove("hidden");
+      }
+    }
+  });
+}
 window.saveFarmerProfile=async function(){
 if(!auth.currentUser){alert("Login වෙන්න.");return}
 const name=profileName.value.trim(),phone=profilePhone.value.trim(),location=profileLocation.value.trim(),crops=profileCrops.value.trim(),bio=profileBio.value.trim(),file=profilePhoto.files[0];
