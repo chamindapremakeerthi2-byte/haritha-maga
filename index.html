@@ -442,7 +442,11 @@ alert("✅ Profile එක සුරැකුවා!");loadMyProfile();
 }catch(e){alert("❌ "+e.message)}
 };
 window.viewFarmerProfile=async function(uid){
-showPage("profile");const box=document.getElementById("publicProfile");box.innerHTML="⏳ ලබාගනිමින්...";
+showPage("profile");
+document.getElementById("profileForm").classList.add("hidden");
+document.getElementById("profileStatus").classList.add("hidden");
+const box=document.getElementById("publicProfile");
+box.innerHTML="⏳ ලබාගනිමින්...";
 try{
 const snap=await getDoc(doc(db,"farmerProfiles",uid));
 if(!snap.exists()){box.innerHTML="Profile එකක් නැහැ.";return}
