@@ -285,6 +285,9 @@ Login වී ඔබගේ Orders බලන්න.
 <p id="authMessage"></p>
 <button class="btn" onclick="showPage('myAds')">🧑‍🌾 මගේ දැන්වීම් බලන්න</button>
 <button class="btn secondary" onclick="showPage('profile')">👤 මගේ ගොවි Profile එක</button>
+<button class="btn" onclick="shareHarithaMaga()">
+🔗 HARITHA MAGA මිතුරන්ට Share කරන්න
+</button>
 <button class="btn secondary" onclick="enablePushNotifications()">🔔 Push Notifications සක්‍රීය කරන්න</button>
 <p id="pushStatus" class="small">දුරකථනයට දැනුම්දීම් ලබාගැනීමට අවසර ලබාදෙන්න.</p>
 </div>
@@ -1145,6 +1148,30 @@ window.deleteBuyRequest = async function(id){
   }catch(e){
     console.error(e);
     alert("දැන්වීම ඉවත් කිරීමට නොහැකි වුණා.");
+  }
+};
+
+window.shareHarithaMaga = async function(){
+
+  const appLink = "https://chamindapremakeerthi2-byte.github.io/haritha-maga/";
+
+  const shareData = {
+    title: "HARITHA MAGA",
+    text: "🌱 ගොවියාගේ අස්වැන්නට සෘජු වෙළඳපොළක්! HARITHA MAGA සමඟ එකතු වෙන්න.",
+    url: appLink
+  };
+
+  try {
+    if(navigator.share){
+      await navigator.share(shareData);
+    }else{
+      await navigator.clipboard.writeText(appLink);
+      alert("HARITHA MAGA Link එක Copy කළා!");
+    }
+  }catch(error){
+    if(error.name !== "AbortError"){
+      alert("Share කිරීම අසාර්ථකයි. " + appLink);
+    }
   }
 };
 </script>
