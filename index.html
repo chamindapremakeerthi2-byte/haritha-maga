@@ -74,6 +74,7 @@ transform:scale(.97);
 <button onclick="showPage('home')">🏠 මුල් පිටුව</button>
 <button onclick="showPage('sell')">🌾 විකුණන්න</button>
 <button onclick="showPage('market')">🛒 වෙළඳපොළ</button>
+<button onclick="showPage('buyRequests')">📢 අවශ්‍යතා</button>
 <button onclick="showPage('orders')">📦 Orders</button>
 <button onclick="showPage('transport')">🚚 ප්‍රවාහනය</button>
 <button onclick="showPage('account')">👤 ගිණුම</button>
@@ -223,6 +224,55 @@ Login වී ඔබගේ Orders බලන්න.
 </div>
 </section>
 
+<section id="buyRequests" class="hidden">
+
+  <div class="card">
+    <h2>📢 ගැනුම්කරුවන්ගේ අවශ්‍යතා</h2>
+    <p>ඔබට අවශ්‍ය එළවළු ප්‍රමාණය සහ මිල මෙහි පළ කරන්න.</p>
+
+    <button onclick="showBuyRequestForm()">
+      ➕ අවශ්‍යතාවක් පළ කරන්න
+    </button>
+  </div>
+
+  <div id="buyRequestForm" class="card hidden">
+    <h3>🛒 මට එළවළු අවශ්‍යයි</h3>
+
+    <label>🥬 එළවළු වර්ගය</label>
+    <input id="brVeg" placeholder="උදා: කැරට්">
+
+    <label>⚖️ අවශ්‍ය ප්‍රමාණය (kg)</label>
+    <input id="brQty" type="number" placeholder="උදා: 500">
+
+    <label>💰 කිලෝවකට ගෙවීමට කැමති මිල (රු.)</label>
+    <input id="brPrice" type="number" placeholder="උදා: 180">
+
+    <label>📍 අවශ්‍ය ප්‍රදේශය</label>
+    <input id="brLocation" placeholder="උදා: බණ්ඩාරවෙල">
+
+    <label>📞 දුරකථන අංකය</label>
+    <input id="brPhone" type="tel" placeholder="දුරකථන අංකය">
+
+    <label>📅 අවශ්‍ය දිනය</label>
+    <input id="brDate" type="date">
+
+    <button onclick="publishBuyRequest()">
+      📢 දැන්වීම පළ කරන්න
+    </button>
+
+    <button onclick="document.getElementById('buyRequestForm').classList.add('hidden')">
+      ❌ අවලංගු කරන්න
+    </button>
+  </div>
+
+  <h3>📋 ගැනුම්කරුවන්ගේ දැන්වීම්</h3>
+
+  <div id="buyRequestsList">
+    <div class="card">දැන්වීම් ලබාගනිමින්...</div>
+  </div>
+
+</div>
+  
 <section id="account" class="hidden">
 <div class="card">
 <h2>👤 මගේ ගිණුම</h2>
@@ -949,6 +999,142 @@ window.deleteTransportRequest=async function(id){
 if(!auth.currentUser||!confirm("Transport request එක ඉවත් කරන්නද?"))return;
 try{const r=doc(db,"transportRequests",id),s=await getDoc(r);if(!s.exists()||s.data().ownerUid!==auth.currentUser.uid)throw new Error("අයිතිය නැහැ");await deleteDoc(r);loadTransportRequests()}
 catch(e){alert("❌ "+e.message)}
+};
+
+// BUYER REQUESTS - HARITHA MAGA
+
+window.showBuyRequestForm = function(){
+  if(!auth.currentUser){
+    alert("දැන්වීමක් පළ කිරීමට Login වෙන්න.");
+    showPage("account");
+    return;
+  }
+  document.getElementById("buyRequestForm").classList.remove("hidden");
+};
+
+window.publishBuyRequest = async function(){
+  if(!auth.currentUser){
+    alert("කරුණාකර Login වෙන්න.");
+    return;
+  }
+
+  const veg=document.getElementById("brVeg").value.trim();
+  const qty=Number(document.getElementById("brQty").value);
+  const price=Number(document.getElementById("brPrice").value);
+  const location=document.getElementById("brLocation").value.trim();
+  const phone=document.getElementById("brPhone").value.trim();
+  const date=document.getElementById("brDate").value;
+
+  if(!veg||qty<=0||price<=0||!location||!phone||!date){
+    alert("සියලු තොරතුරු නිවැරදිව ඇතුළත් කරන්න.");
+    return;
+  }
+
+  try{
+    await addDoc(collection(db,"buyRequests"),{
+      ownerUid:auth.currentUser.uid,
+      veg:veg,
+      qty:qty,
+      price:price,
+      location:location,
+      phone:phone,
+      date:date,
+      status:"active",
+      createdAt:Date.now()
+    });
+
+    alert("✅ ඔබගේ අවශ්‍යතා දැන්වීම පළ කළා!");
+
+    document.getElementById("brVeg").value="";
+    document.getElementById("brQty").value="";
+    document.getElementById("brPrice").value="";
+    document.getElementById("brLocation").value="";
+    document.getElementById("brPhone").value="";
+    document.getElementById("brDate").value="";
+    document.getElementById("buyRequestForm").classList.add("hidden");
+
+    await loadBuyRequests();
+
+  }catch(e){
+    console.error(e);
+    alert("දැන්වීම පළ කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
+  }
+};
+
+window.loadBuyRequests = async function(){
+  const box=document.getElementById("buyRequestsList");
+  if(!box)return;
+
+  box.innerHTML="⏳ දැන්වීම් ලබාගනිමින්...";
+
+  try{
+    const snap=await getDocs(collection(db,"buyRequests"));
+
+    let list=snap.docs.map(d=>({
+      id:d.id,
+      ...d.data()
+    }));
+
+    list=list.filter(r=>r.status==="active");
+    list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+    if(!list.length){
+      box.innerHTML='<div class="card">දැනට ගැනුම්කරුවන්ගේ දැන්වීම් නැහැ.</div>';
+      return;
+    }
+
+    box.innerHTML=list.map(r=>`
+      <div class="card">
+        <h3>🛒 ${escapeBuyText(r.veg)}</h3>
+        <p>⚖️ අවශ්‍ය ප්‍රමාණය: <b>${r.qty} kg</b></p>
+        <p>💰 කිලෝවක මිල: <b>රු. ${r.price}</b></p>
+        <p>📍 ප්‍රදේශය: ${escapeBuyText(r.location)}</p>
+        <p>📅 අවශ්‍ය දිනය: ${escapeBuyText(r.date)}</p>
+        <p>📞 දුරකථනය: ${escapeBuyText(r.phone)}</p>
+
+        <a href="tel:${escapeBuyText(r.phone)}">
+          <button class="btn">📞 ගැනුම්කරු අමතන්න</button>
+        </a>
+
+        ${auth.currentUser&&auth.currentUser.uid===r.ownerUid?`
+          <button onclick="deleteBuyRequest('${r.id}')">
+            🗑️ දැන්වීම ඉවත් කරන්න
+          </button>
+        `:""}
+      </div>
+    `).join("");
+
+  }catch(e){
+    console.error(e);
+    box.innerHTML='<div class="card">දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</div>';
+  }
+};
+
+function escapeBuyText(value){
+  return String(value??"").replace(/[&<>"']/g,function(c){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
+}
+
+window.deleteBuyRequest = async function(id){
+  if(!auth.currentUser)return;
+
+  if(!confirm("මෙම දැන්වීම ඉවත් කරන්නද?"))return;
+
+  try{
+    await deleteDoc(doc(db,"buyRequests",id));
+    alert("දැන්වීම ඉවත් කළා.");
+    await loadBuyRequests();
+  }catch(e){
+    console.error(e);
+    alert("දැන්වීම ඉවත් කිරීමට නොහැකි වුණා.");
+  }
 };
 </script>
 </body>
