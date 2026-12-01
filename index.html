@@ -420,11 +420,12 @@ if(!document.getElementById("orders").classList.contains("hidden")){loadOrders()
 });
 
 window.showPage=function(page){
-["home","sell","market","orders","transport","account","profile","myAds"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+["home","sell","market","orders","transport","account","profile","myAds","buyRequests"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 document.getElementById(page).classList.remove("hidden");
 if(page==="home")loadHomeDashboard();
 if(page==="market")renderProducts();
 if(page==="transport")loadTransportRequests();
+if(page==="buyRequests")loadBuyRequests();
 if(page==="myAds")renderMyAds();
 if(page==="profile")loadMyProfile();
 if(page==="orders"){loadOrders();loadNotifications()}
